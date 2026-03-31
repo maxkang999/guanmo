@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloudflare Workers 部署指南 - 观墨草书</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    background: #f0f2f5;
+    color: #333;
+    line-height: 1.7;
+  }
+  .container { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 8px;
+    color: #1a1a2e;
+  }
+  .subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 40px;
+    font-size: 15px;
+  }
+  .badge {
+    display: inline-block;
+    background: #00d084;
+    color: white;
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 20px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  /* 步骤卡片 */
+  .step {
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    overflow: hidden;
+  }
+  .step-header {
+    display: flex;
+    align-items: center;
+    padding: 18px 24px;
+    background: #f8f9ff;
+    border-bottom: 1px solid #eef0f8;
+  }
+  .step-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #4361ee;
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-right: 14px;
+  }
+  .step-title { font-size: 17px; font-weight: 600; color: #1a1a2e; }
+  .step-body { padding: 20px 24px; }
+
+  /* 链接按钮 */
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #4361ee;
+    color: white;
+    text-decoration: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-top: 10px;
+    transition: background 0.2s;
+  }
+  .link-btn:hover { background: #3451d1; }
+
+  /* 代码块 */
+  .code-box {
+    background: #1e1e2e;
+    border-radius: 10px;
+    margin: 14px 0;
+    overflow: hidden;
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: #2a2a3e;
+    font-size: 13px;
+    color: #aaa;
+  }
+  .copy-btn {
+    background: #4361ee;
+    color: white;
+    border: none;
+    padding: 4px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .copy-btn:hover { background: #3451d1; }
+  .copy-btn.copied { background: #00d084; }
+  pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #cdd6f4;
+    font-family: "Cascadia Code", "Fira Code", "Consolas", monospace;
+  }
+
+  /* 提示框 */
+  .tip {
+    background: #fff8e1;
+    border-left: 4px solid #f59e0b;
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-size: 14px;
+    color: #92400e;
+  }
+  .tip-success {
+    background: #e8f5e9;
+    border-color: #4caf50;
+    color: #1b5e20;
+  }
+  .tip strong { font-weight: 600; }
+
+  /* 截图说明 */
+  .screen-guide {
+    background: #f8f9ff;
+    border: 1px solid #e0e4ff;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+  .screen-guide ul { padding-left: 20px; margin-top: 6px; }
+  .screen-guide li { margin: 4px 0; }
+  .highlight { background: #fff3cd; padding: 1px 5px; border-radius: 3px; font-weight: 500; }
+
+  /* 完成横幅 */
+  .success-banner {
+    background: linear-gradient(135deg, #00d084, #00b074);
+    color: white;
+    border-radius: 12px;
+    padding: 28px 32px;
+    text-align: center;
+    margin-top: 32px;
+    box-shadow: 0 4px 20px rgba(0,208,132,0.25);
+  }
+  .success-banner h2 { font-size: 22px; margin-bottom: 8px; }
+  .success-banner p { font-size: 15px; opacity: 0.9; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>☁️ Cloudflare Workers 部署指南</h1>
+  <p class="subtitle">让观墨草书在国内可以直接访问 <span class="badge">约 5 分钟</span></p>
+
+  <!-- 步骤 1：注册 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div class="step-title">登录 / 注册 Cloudflare 账号</div>
+    </div>
+    <div class="step-body">
+      <p>如果已有账号直接登录即可，没有的话免费注册（不需要信用卡）。</p>
+      <a class="link-btn" href="https://dash.cloudflare.com" target="_blank">
+        🔗 打开 Cloudflare 控制台
+      </a>
+    </div>
+  </div>
+
+  <!-- 步骤 2：进入 Workers -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div class="step-title">进入 Workers & Pages</div>
+    </div>
+    <div class="step-body">
+      <div class="screen-guide">
+        <strong>操作路径：</strong>
+        <ul>
+          <li>登录后，点击左侧侧边栏的 <span class="highlight">Workers &amp; Pages</span></li>
+          <li>点击右上角蓝色按钮 <span class="highlight">Create</span>（或 "创建"）</li>
+          <li>选择 <span class="highlight">Create Worker</span></li>
+        </ul>
+      </div>
+      <div class="tip">
+        <strong>📌 提示：</strong>如果是第一次使用，Cloudflare 会让你先设置一个子域名（比如 <code>yourname.workers.dev</code>），随便填一个就行。
+      </div>
+    </div>
+  </div>
+
+  <!-- 步骤 3：创建 Worker -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div class="step-title">创建 Worker 并粘贴代码</div>
+    </div>
+    <div class="step-body">
+      <div class="screen-guide">
+        <strong>操作步骤：</strong>
+        <ul>
+          <li>Worker 名称填写：<span class="highlight">guanmo</span>（之后地址会是 guanmo.xxx.workers.dev）</li>
+          <li>点击 <span class="highlight">Deploy</span> 先部署一个默认版本</li>
+          <li>部署成功后点击 <span class="highlight">Edit code</span> 编辑代码</li>
+        </ul>
+      </div>
+
+      <p style="margin:12px 0 6px"><strong>👇 把下面的代码全选复制，替换编辑器里的全部内容：</strong></p>
+
+      <div class="code-box">
+        <div class="code-header">
+          <span>cloudflare-worker.js</span>
+          <button class="copy-btn" onclick="copyCode(this)">复制代码</button>
+        </div>
+        <pre id="workerCode">/**
+ * 观墨草书查询 - Cloudflare Workers 反向代理
+ * 将所有请求转发到 guanmo.vercel.app
+ */
+
+const UPSTREAM = "https://guanmo.vercel.app";
+
+addEventListener("fetch", (event) => {
+  event.respondWith(handleRequest(event.request));
+});
+
+async function handleRequest(request) {
+  const url = new URL(request.url);
+
+  // 构建目标 URL（替换 host，保留 path + query）
+  const targetUrl = UPSTREAM + url.pathname + url.search;
+
+  // 构建转发请求
+  const newRequest = new Request(targetUrl, {
+    method: request.method,
+    headers: buildHeaders(request.headers, url),
+    body: request.method !== "GET" &amp;&amp; request.method !== "HEAD"
+      ? request.body
+      : undefined,
+    redirect: "follow",
+  });
+
+  try {
+    const response = await fetch(newRequest);
+
+    // 复制响应头，修复 CORS
+    const newHeaders = new Headers(response.headers);
+    newHeaders.set("Access-Control-Allow-Origin", "*");
+    newHeaders.delete("content-security-policy");
+    newHeaders.delete("x-frame-options");
+
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: newHeaders,
+    });
+  } catch (err) {
+    return new Response(
+      `&lt;html&gt;&lt;body style="font-family:sans-serif;text-align:center;padding:50px"&gt;
+        &lt;h2&gt;⚠️ 代理请求失败&lt;/h2&gt;
+        &lt;p&gt;无法连接到上游服务器：${UPSTREAM}&lt;/p&gt;
+        &lt;p style="color:#888;font-size:12px"&gt;${err.message}&lt;/p&gt;
+      &lt;/body&gt;&lt;/html&gt;`,
+      {
+        status: 502,
+        headers: { "content-type": "text/html;charset=utf-8" },
+      }
+    );
+  }
+}
+
+function buildHeaders(originalHeaders, url) {
+  const headers = new Headers(originalHeaders);
+  headers.set("Host", "guanmo.vercel.app");
+  return headers;
+}</pre>
+      </div>
+
+      <div class="screen-guide">
+        <strong>粘贴后：</strong>
+        <ul>
+          <li>点击右上角 <span class="highlight">Save and deploy</span>（保存并部署）</li>
+          <li>等待几秒，出现 "Your Worker has been deployed" 即成功</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 步骤 4：获取地址 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div class="step-title">获取你的国内可访问地址</div>
+    </div>
+    <div class="step-body">
+      <div class="screen-guide">
+        <strong>部署成功后，你的地址是：</strong>
+        <ul>
+          <li>格式：<code>https://guanmo.<strong>[你的子域名]</strong>.workers.dev</code></li>
+          <li>在 Worker 页面的 <span class="highlight">Preview</span> 标签页可以直接看到</li>
+          <li>也会在右上角显示完整 URL，点击即可访问</li>
+        </ul>
+      </div>
+      <div class="tip tip-success">
+        <strong>✅ 测试方法：</strong>用手机开移动数据（不连 WiFi），打开这个 workers.dev 地址，能正常看到观墨草书页面就大功告成！
+      </div>
+    </div>
+  </div>
+
+  <!-- 步骤 5（可选）：自定义域名 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <div class="step-title">（可选）绑定自定义域名，让地址更好记</div>
+    </div>
+    <div class="step-body">
+      <p>如果你有自己的域名（.com / .cn 等），可以在 Worker 设置里绑定自定义域名，比如 <code>shufa.你的域名.com</code>，访问效果更好、地址更简洁。</p>
+      <div class="tip">
+        <strong>📌 操作路径：</strong>Worker 详情页 → <span class="highlight">Settings</span> → <span class="highlight">Triggers</span> → <span class="highlight">Custom Domains</span> → Add Custom Domain
+      </div>
+    </div>
+  </div>
+
+  <!-- 完成 -->
+  <div class="success-banner">
+    <h2>🎉 部署完成！</h2>
+    <p>原始地址 <strong>guanmo.vercel.app</strong> 不受影响，两个入口同时可用</p>
+    <p style="margin-top:8px;font-size:13px;opacity:0.8">Cloudflare Workers 免费额度：每天 10 万次请求，个人使用完全够用</p>
+  </div>
+
+</div>
+
+<script>
+function copyCode(btn) {
+  // 获取原始 JS 文件内容
+  const code = `/**
+ * 观墨草书查询 - Cloudflare Workers 反向代理
+ * 将所有请求转发到 guanmo.vercel.app
+ */
+
+const UPSTREAM = "https://guanmo.vercel.app";
+
+addEventListener("fetch", (event) => {
+  event.respondWith(handleRequest(event.request));
+});
+
+async function handleRequest(request) {
+  const url = new URL(request.url);
+  const targetUrl = UPSTREAM + url.pathname + url.search;
+
+  const newRequest = new Request(targetUrl, {
+    method: request.method,
+    headers: buildHeaders(request.headers, url),
+    body: request.method !== "GET" && request.method !== "HEAD"
+      ? request.body
+      : undefined,
+    redirect: "follow",
+  });
+
+  try {
+    const response = await fetch(newRequest);
+    const newHeaders = new Headers(response.headers);
+    newHeaders.set("Access-Control-Allow-Origin", "*");
+    newHeaders.delete("content-security-policy");
+    newHeaders.delete("x-frame-options");
+
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: newHeaders,
+    });
+  } catch (err) {
+    return new Response(
+      \`<html><body style="font-family:sans-serif;text-align:center;padding:50px">
+        <h2>⚠️ 代理请求失败</h2>
+        <p>无法连接到上游服务器：\${UPSTREAM}</p>
+        <p style="color:#888;font-size:12px">\${err.message}</p>
+      </body></html>\`,
+      { status: 502, headers: { "content-type": "text/html;charset=utf-8" } }
+    );
+  }
+}
+
+function buildHeaders(originalHeaders, url) {
+  const headers = new Headers(originalHeaders);
+  headers.set("Host", "guanmo.vercel.app");
+  return headers;
+}`;
+
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = "✅ 已复制";
+    btn.classList.add("copied");
+    setTimeout(() => {
+      btn.textContent = "复制代码";
+      btn.classList.remove("copied");
+    }, 2500);
+  });
+}
+</script>
+</body>
+</html>

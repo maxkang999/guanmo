@@ -173,14 +173,28 @@
     img.alt = item.alt || item.calligrapher + '的草书';
     img.loading = 'lazy';
 
-    // 图片加载失败的占位
-    img.addEventListener('error', function () {
-      this.style.display = 'none';
-      const placeholder = document.createElement('div');
-      placeholder.className = 'card-placeholder';
-      placeholder.textContent = item.calligrapher;
-      imgWrapper.appendChild(placeholder);
-    });
+    // 图片加载失败的重试机制
+    let retryCount = 0;
+    const maxRetries = 2;
+    
+    function handleImageError() {
+      retryCount++;
+      if (retryCount <= maxRetries) {
+        // 延迟重试
+        setTimeout(function () {
+          img.src = img.dataset.src + '&t=' + Date.now();
+        }, 500 * retryCount);
+      } else {
+        // 最终失败，显示占位符
+        img.style.display = 'none';
+        const placeholder = document.createElement('div');
+        placeholder.className = 'card-placeholder';
+        placeholder.textContent = item.calligrapher;
+        imgWrapper.appendChild(placeholder);
+      }
+    }
+    
+    img.addEventListener('error', handleImageError);
 
     imgWrapper.appendChild(img);
     card.appendChild(imgWrapper);
@@ -203,12 +217,25 @@
 
     card.appendChild(info);
 
-    // 图片懒加载
-    setTimeout(function () {
-      if (img.dataset.src && img.src !== img.dataset.src) {
-        img.src = img.dataset.src;
-      }
-    }, 100 + index * 50);
+    // 改进的懒加载：使用 IntersectionObserver，移动端更友好
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting && img.src !== img.dataset.src) {
+            img.src = img.dataset.src;
+            observer.unobserve(img);
+          }
+        });
+      }, { rootMargin: '50px' });
+      observer.observe(img);
+    } else {
+      // 降级方案：延迟加载
+      setTimeout(function () {
+        if (img.dataset.src && img.src !== img.dataset.src) {
+          img.src = img.dataset.src;
+        }
+      }, 100 + index * 50);
+    }
 
     return card;
   }
