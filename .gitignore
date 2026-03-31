@@ -1,0 +1,8 @@
+node_modules/
+.vercel/
+.workbuddy/
+server.log
+server_err.log
+vercel_out.log
+vercel_err.log
+test_img.js

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>草书查询 — 观墨</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- 背景装饰 -->
+  <div class="bg-decoration">
+    <div class="ink-blob ink-blob-1"></div>
+    <div class="ink-blob ink-blob-2"></div>
+    <div class="ink-blob ink-blob-3"></div>
+  </div>
+
+  <!-- 主容器 -->
+  <div class="container">
+    <!-- 头部 -->
+    <header class="header">
+      <div class="logo-area">
+        <h1 class="title">观墨</h1>
+        <p class="subtitle">草书书法字典</p>
+      </div>
+      <div class="seal"></div>
+    </header>
+
+    <!-- 搜索区域 -->
+    <section class="search-section">
+      <form class="search-form" id="searchForm">
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="charInput"
+            class="char-input"
+            placeholder="输入一个汉字"
+            maxlength="1"
+            autocomplete="off"
+            autofocus
+          >
+          <span class="input-decoration left-deco"></span>
+          <span class="input-decoration right-deco"></span>
+        </div>
+        <button type="submit" class="search-btn" id="searchBtn">
+          <span class="btn-text">查 询</span>
+        </button>
+      </form>
+      <p class="search-hint">输入汉字，探索历代名家的草书写法</p>
+    </section>
+
+    <!-- 加载状态 -->
+    <div class="loading-area" id="loadingArea" style="display:none;">
+      <div class="ink-loader">
+        <div class="loader-drop"></div>
+        <div class="loader-drop"></div>
+        <div class="loader-drop"></div>
+        <p class="loader-text">正在研墨...</p>
+      </div>
+    </div>
+
+    <!-- 错误信息 -->
+    <div class="error-area" id="errorArea" style="display:none;">
+      <p class="error-text" id="errorText"></p>
+    </div>
+
+    <!-- 结果区域 -->
+    <section class="result-section" id="resultSection" style="display:none;">
+      <div class="result-header">
+        <h2 class="result-title">
+          <span class="result-char" id="resultChar"></span>
+          <span class="result-label">之草书</span>
+        </h2>
+        <p class="result-count" id="resultCount"></p>
+      </div>
+
+      <div class="result-grid" id="resultGrid">
+        <!-- 动态填充 -->
+      </div>
+
+      <div class="result-footer">
+        <p class="source-info" id="sourceInfo"></p>
+      </div>
+    </section>
+
+    <!-- 无结果 -->
+    <div class="no-result" id="noResult" style="display:none;">
+      <div class="no-result-icon">歉</div>
+      <p class="no-result-text">暂未找到该字的草书写法</p>
+      <p class="no-result-hint">换个字试试？</p>
+    </div>
+  </div>
+
+  <!-- 图片放大弹窗 -->
+  <div class="lightbox" id="lightbox" style="display:none;">
+    <div class="lightbox-overlay" id="lightboxOverlay"></div>
+    <div class="lightbox-content">
+      <button class="lightbox-close" id="lightboxClose">&times;</button>
+      <div class="lightbox-image-wrapper">
+        <img class="lightbox-image" id="lightboxImage" src="" alt="">
+      </div>
+      <div class="lightbox-info" id="lightboxInfo">
+        <h3 class="lightbox-calligrapher" id="lightboxCalligrapher"></h3>
+        <p class="lightbox-source" id="lightboxSource"></p>
+        <p class="lightbox-provider" id="lightboxProvider"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <p>观墨 · 草书书法字典 — 数据来源于字帖网、词典网</p>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
